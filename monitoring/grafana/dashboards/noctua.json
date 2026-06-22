@@ -1,0 +1,132 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "title": "🦉 Noctua – Übersicht",
+  "uid": "noctua-overview",
+  "tags": ["noctua"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {"from": "now-24h", "to": "now"},
+  "templating": {"list": []},
+  "panels": [
+    {
+      "id": 1, "type": "gauge", "title": "5h-Fenster Füllgrad",
+      "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_window_fill_ratio * 100"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100,
+        "thresholds": {"mode": "absolute", "steps": [
+          {"color": "green", "value": null}, {"color": "yellow", "value": 70}, {"color": "red", "value": 85}]}}, "overrides": []},
+      "options": {"showThresholdLabels": false, "showThresholdMarkers": true}
+    },
+    {
+      "id": 2, "type": "gauge", "title": "Woche Füllgrad (7 Tage rollend)",
+      "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_weekly_fill_ratio * 100"}],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100,
+        "thresholds": {"mode": "absolute", "steps": [
+          {"color": "green", "value": null}, {"color": "yellow", "value": 60}, {"color": "red", "value": 80}]}}, "overrides": []},
+      "options": {"showThresholdLabels": false, "showThresholdMarkers": true}
+    },
+    {
+      "id": 3, "type": "stat", "title": "Zeit bis Fenster-Reset",
+      "gridPos": {"h": 8, "w": 4, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_window_reset_seconds"}],
+      "fieldConfig": {"defaults": {"unit": "s", "color": {"mode": "thresholds"},
+        "thresholds": {"mode": "absolute", "steps": [{"color": "blue", "value": null}]}}, "overrides": []},
+      "options": {"colorMode": "value", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 4, "type": "stat", "title": "5h-Fenster aktiv?",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_window_active"}],
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+        "0": {"text": "inaktiv", "color": "gray"}, "1": {"text": "aktiv", "color": "green"}}}],
+        "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "gray", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 5, "type": "stat", "title": "Im Lauf-Zeitfenster?",
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_in_run_window"}],
+      "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {
+        "0": {"text": "nein", "color": "gray"}, "1": {"text": "ja", "color": "green"}}}],
+        "color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "gray", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []},
+      "options": {"colorMode": "background", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 6, "type": "stat", "title": "Letzter Lauf",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_last_run_timestamp_seconds * 1000"}],
+      "fieldConfig": {"defaults": {"unit": "dateTimeFromNow"}, "overrides": []},
+      "options": {"colorMode": "none", "graphMode": "none", "textMode": "value", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 7, "type": "stat", "title": "Läufe gesamt",
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "sum(noctua_runs_total)"}],
+      "fieldConfig": {"defaults": {"unit": "short", "color": {"mode": "fixed", "fixedColor": "purple"}}, "overrides": []},
+      "options": {"colorMode": "value", "graphMode": "none", "reduceOptions": {"calcs": ["lastNotNull"]}}
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Füllgrad über Zeit (Fenster vs. Woche)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_window_fill_ratio * 100", "legendFormat": "Fenster %"},
+        {"refId": "B", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_weekly_fill_ratio * 100", "legendFormat": "Woche %"},
+        {"refId": "C", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_weekly_reserve_ratio * 100", "legendFormat": "Wochen-Reservegrenze"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100,
+        "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2}}, "overrides": [
+          {"matcher": {"id": "byName", "options": "Wochen-Reservegrenze"}, "properties": [
+            {"id": "custom.lineStyle", "value": {"dash": [8, 8], "fill": "dash"}}, {"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}]},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Verbrauch über Zeit (USD)",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [
+        {"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_window_cost_usd", "legendFormat": "Fenster USD"},
+        {"refId": "B", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_weekly_cost_usd", "legendFormat": "Woche USD"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "currencyUSD",
+        "custom": {"drawStyle": "line", "fillOpacity": 10, "lineWidth": 2}}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}}
+    },
+    {
+      "id": 12, "type": "piechart", "title": "Läufe nach Ergebnis",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_runs_total", "legendFormat": "{{outcome}}", "instant": true}],
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "pieType": "donut", "legend": {"displayMode": "list", "placement": "right", "values": ["value"]}}
+    },
+    {
+      "id": 13, "type": "timeseries", "title": "Kosten kumuliert (USD)",
+      "gridPos": {"h": 8, "w": 16, "x": 8, "y": 16},
+      "datasource": {"type": "prometheus", "uid": "noctua-prometheus"},
+      "targets": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "noctua-prometheus"}, "expr": "noctua_run_cost_usd_total", "legendFormat": "Summe USD"}],
+      "fieldConfig": {"defaults": {"unit": "currencyUSD",
+        "custom": {"drawStyle": "line", "fillOpacity": 15, "lineWidth": 2}}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "single"}}
+    },
+    {
+      "id": 20, "type": "logs", "title": "Noctua-Events & Logs",
+      "gridPos": {"h": 10, "w": 24, "x": 0, "y": 24},
+      "datasource": {"type": "loki", "uid": "noctua-loki"},
+      "targets": [{"refId": "A", "datasource": {"type": "loki", "uid": "noctua-loki"}, "expr": "{job=\"noctua\"}"}],
+      "options": {"showTime": true, "wrapLogMessage": true, "sortOrder": "Descending", "enableLogDetails": true}
+    }
+  ]
+}

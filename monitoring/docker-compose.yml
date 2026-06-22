@@ -1,0 +1,65 @@
+# Schlüsselfertiger Monitoring-Stack für Noctua.
+#   cd monitoring && cp .env.example .env  (Pfade/Passwort anpassen) && docker compose up -d
+# Danach: Grafana auf http://SERVER:3000  (Login admin / GF_ADMIN_PASSWORD)
+# Voraussetzung: `noctua metrics-serve` läuft auf dem Host (systemd-User-Service)
+# und in config.yaml ist  metrics.host: "0.0.0.0"  gesetzt (Container scrapen via
+# host.docker.internal). Port 9777 ggf. per Firewall nach außen sperren.
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: noctua-prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9090:9090"   # nur lokal erreichbar
+
+  loki:
+    image: grafana/loki:3.0.0
+    container_name: noctua-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+
+  promtail:
+    image: grafana/promtail:3.0.0
+    container_name: noctua-promtail
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/promtail-config.yml
+    volumes:
+      - ./promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - ${NOCTUA_STATE_DIR:-/home/claude/.local/state/noctua}:/noctua-state:ro
+    depends_on:
+      - loki
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: noctua-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_ADMIN_PASSWORD:-noctua}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_DEFAULT_THEME: dark
+      # Hinter nginx-Reverse-Proxy korrekte Links/Redirects erzeugen:
+      GF_SERVER_ROOT_URL: ${GF_ROOT_URL:-http://localhost:3000}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      # nur lokal – Zugriff von außen läuft über nginx (grafana.bidiac.de).
+      # Ohne nginx zum Testen auf "3000:3000" ändern.
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+
+volumes:
+  prom_data:
+  loki_data:
+  grafana_data:

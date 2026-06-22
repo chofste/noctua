@@ -1,0 +1,30 @@
+Noctua — autonomous Claude Code night-shift
+Copyright (C) 2026 bidiac
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along
+with this program. If not, see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+-------------------------------------------------------------------------------
+This LICENSE file contains the standard AGPL-3.0 notice. Before publishing,
+vendor the full, canonical license text so GitHub detects the license and the
+terms are complete:
+
+    curl -L https://www.gnu.org/licenses/agpl-3.0.txt -o LICENSE
+
+(That command overwrites this file with the official full text, which already
+includes this copyright notice pattern in its "How to Apply" appendix.)
+
+Note on the commercial Notion template: the AGPL covers this *software*. A
+Notion template (page layout, views, copy, design) is content/design, not a
+derivative work of the code, and may be sold separately. See PLAN.md.

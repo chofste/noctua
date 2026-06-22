@@ -1,0 +1,41 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # Strukturierte JSON-Events (Ticks, Läufe) – mit Labels aus dem JSON.
+  - job_name: noctua-events
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: noctua
+          stream: events
+          __path__: /noctua-state/events.jsonl
+    pipeline_stages:
+      - json:
+          expressions:
+            event: event
+            project: project
+            outcome: outcome
+            ts: ts
+      - timestamp:
+          source: ts
+          format: RFC3339Nano
+      - labels:
+          event:
+          outcome:
+
+  # Menschlicher Lauf-Log (Freitext) – als Volltext für die Logs-Ansicht.
+  - job_name: noctua-log
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: noctua
+          stream: log
+          __path__: /noctua-state/noctua.log

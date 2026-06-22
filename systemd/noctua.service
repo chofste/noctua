@@ -1,0 +1,13 @@
+[Unit]
+Description=Noctua – autonome Nacht-Schicht für Claude Code (ein Tick)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# %h = Home des ausführenden Nutzers (für `systemctl --user`).
+WorkingDirectory=%h/noctua
+ExecStart=%h/noctua/scripts/noctua-tick.sh
+# Tick darf nie ewig hängen (Sicherheitsnetz; einzelne Läufe haben eigenes Timeout):
+TimeoutStartSec=2700
+Nice=10

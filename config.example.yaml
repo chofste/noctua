@@ -1,0 +1,97 @@
+# ──────────────────────────────────────────────────────────────────────────
+# Noctua – Konfiguration
+# Kopiere diese Datei nach  config.yaml  und passe die Werte an.
+# Alles hier ist einstellbar; sensible Tokens kommen in .env (siehe .env.example).
+# ──────────────────────────────────────────────────────────────────────────
+
+# Zeitfenster, in dem überhaupt autonom gearbeitet werden darf (Serverzeit).
+# Über Mitternacht hinweg ist erlaubt (start > end => "über Nacht").
+run_window:
+  start: "23:00"
+  end:   "07:00"
+  days:  [mon, tue, wed, thu, fri, sat, sun]   # Tage, an denen gelaufen werden darf
+
+# Das rollende 5-Stunden-Fenster des Max-Abos.
+window:
+  hours: 5
+  # Nur loslegen, wenn der Reset des aktuellen Fensters INNERHALB dieser Zeit
+  # bevorsteht. Das ist der Kern: "kurz vor Reset Restkontingent aufbrauchen".
+  lead_minutes: 90
+  # Nur laufen, wenn ein Fenster bereits AKTIV ist (sonst würde ein neues
+  # 5h-Fenster gestartet). true = nur Rest aufbrauchen, kein neues Fenster öffnen.
+  require_active: true
+  # Geschätztes verbrauchbares Volumen pro 5h-Fenster, in USD-Äquivalent.
+  # ⚠️ KALIBRIEREN: 'noctua status' zeigt deinen tatsächlichen Verbrauch; trage
+  # hier den Wert ein, bei dem dein Fenster typischerweise "voll" ist.
+  budget_usd: 35.0
+  # Nicht starten, wenn das Fenster bereits zu diesem Anteil gefüllt ist.
+  max_fill_before_run: 0.85
+
+# Schutz des Wochenlimits – damit Claude tagsüber nutzbar bleibt.
+weekly:
+  # Geschätztes Wochenvolumen in USD-Äquivalent. Ebenfalls kalibrieren.
+  budget_usd: 250.0
+  # Autonome Läufe dürfen den (rollenden 7-Tage-)Wochenverbrauch höchstens
+  # bis zu diesem Anteil treiben. 0.80 => 20 % Reserve bleiben immer frei.
+  reserve_fraction: 0.80
+
+# Harte Grenzen pro Lauf bzw. pro Fenster.
+limits:
+  max_usd_per_run: 2.0
+  max_usd_per_window: 6.0     # Summe aller autonomen Läufe in einem 5h-Fenster
+  max_runs_per_window: 4
+  run_timeout_minutes: 25
+  max_turns: 50
+
+# Standardwerte, falls ein Projekt sie nicht selbst setzt.
+defaults:
+  model: default        # default | opus | sonnet | haiku
+  autonomy: plan        # plan | branch | full
+
+claude:
+  binary: claude        # Pfad/Name des Claude-Code-CLI
+  usd_to_eur: 0.92      # nur für die Anzeige in Notion (Kosten EUR)
+  # Worktrees für 'branch'-Läufe (kein Merge, nur Branch zum Review):
+  worktree_root: "~/.local/state/noctua/worktrees"
+  push_branches: false  # true => erstellten Branch pushen (Remote muss konfiguriert sein)
+  # Wird bei jedem Run via --mcp-config übergeben, damit Claude Notion-Kontext
+  # lesen und Doku schreiben kann. Leer lassen, um ohne MCP zu laufen.
+  mcp_config: ""        # z.B. /home/bidiac/noctua/notion-mcp.json
+
+# Projekt-Ordner auf dem Server (Jail).
+# Wenn du in Notion bei einem Projekt "Repo-Pfad" setzt, legt Noctua den Ordner
+# automatisch an – aber NUR innerhalb von 'root'. Das verhindert, dass über
+# Notion beliebige Ordner irgendwo auf dem Server entstehen.
+projects:
+  root: "~/noctua-projects"     # einziger erlaubter Ort für Projekt-Ordner
+  auto_create: true             # fehlende Ordner automatisch anlegen
+  allow_outside_root: false     # true = Pfade außerhalb root erlauben (unsicher!)
+  git_init: true                # neue Ordner für branch/full direkt 'git init'
+
+# Notion (IDs stammen aus dem angelegten Bereich; Token kommt aus .env).
+notion:
+  api_version: "2022-06-28"
+  projects_db: "03017cda55164d24afe7e27d47e86df6"
+  runs_db:     "f46d82b3170c45ce80ca9d60503b7dcf"
+  control_db:  "83729a4a7aea49a3a1d2d0ff86df44e1"
+
+paths:
+  claude_logs: "~/.claude/projects"
+  state_file:  "~/.local/state/noctua/state.json"
+  lockfile:    "/tmp/noctua.lock"
+  log_file:    "~/.local/state/noctua/noctua.log"
+  events_file: "~/.local/state/noctua/events.jsonl"   # strukturierte JSON-Events (Loki)
+
+# Prometheus-Exporter (für Grafana). `noctua metrics-serve` liefert /metrics.
+metrics:
+  enabled: true
+  host: "127.0.0.1"     # nur lokal; Prometheus/Container scrapen via host-Gateway
+  port: 9777
+  cache_seconds: 30     # Usage-Berechnung max. so oft (schont I/O bei häufigem Scrape)
+
+# Optionale Benachrichtigung (z. B. morgendliche Zusammenfassung).
+notify:
+  enabled: false
+  kind: ntfy            # ntfy | none  (E-Mail kann später ergänzt werden)
+  ntfy_url: "https://ntfy.sh/dein-geheimes-topic"
+  only_on_activity: true   # nur senden, wenn tatsächlich Läufe stattfanden

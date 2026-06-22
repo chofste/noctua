@@ -1,0 +1,12 @@
+{
+  "_kommentar": "Optional: gibt Claude WÄHREND eines Laufs Zugriff auf Notion (Kontext lesen, Doku schreiben). Kopiere nach notion-mcp.json, trage den Token ein und setze claude.mcp_config in config.yaml auf den Pfad. Ohne diese Datei läuft Noctua trotzdem – der Orchestrator liefert den Seitentext dann selbst ins Briefing.",
+  "mcpServers": {
+    "notion": {
+      "command": "npx",
+      "args": ["-y", "@notionhq/notion-mcp-server"],
+      "env": {
+        "NOTION_TOKEN": "secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  }
+}

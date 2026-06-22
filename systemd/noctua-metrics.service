@@ -1,0 +1,14 @@
+[Unit]
+Description=Noctua Prometheus metrics exporter
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/noctua
+ExecStart=%h/noctua/.venv/bin/noctua --config %h/noctua/config.yaml metrics-serve
+Restart=on-failure
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=default.target

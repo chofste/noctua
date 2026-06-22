@@ -1,0 +1,21 @@
+[project]
+name = "noctua"
+version = "0.1.0"
+description = "Autonomous Claude Code night-shift: spend pre-reset 5h-window allowance on your Notion projects"
+requires-python = ">=3.10"
+license = "AGPL-3.0-or-later"
+dependencies = ["PyYAML>=6.0", "requests>=2.31"]
+classifiers = [
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+noctua = "noctua.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["noctua"]

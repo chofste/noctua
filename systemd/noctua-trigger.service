@@ -1,0 +1,11 @@
+[Unit]
+Description=Noctua manueller Trigger-Check (run-now aus Notion)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/noctua
+ExecStart=%h/noctua/.venv/bin/noctua --config %h/noctua/config.yaml run-now --from-notion
+TimeoutStartSec=2700
+Nice=10

@@ -1,0 +1,10 @@
+[Unit]
+Description=Noctua Trigger-Check alle 2 Minuten (manuelle Notion-Läufe)
+
+[Timer]
+OnCalendar=*:0/2
+Persistent=false
+RandomizedDelaySec=15
+
+[Install]
+WantedBy=timers.target

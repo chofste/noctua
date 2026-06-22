@@ -1,0 +1,17 @@
+[Unit]
+Description=Noctua Tick alle 15 Minuten
+
+[Timer]
+# Alle 15 Minuten. Der Tick selbst entscheidet anhand von run_window/Usage,
+# ob tatsächlich etwas getan wird – außerhalb der Nacht beendet er sofort.
+OnCalendar=*:0/15
+# Nach Downtime verpasste Läufe nicht nachholen:
+Persistent=false
+# Etwas Streuung, damit nicht alle Timer exakt gleichzeitig feuern:
+RandomizedDelaySec=60
+
+# Alternative: nur nachts feuern (dann run_window entsprechend wählen):
+# OnCalendar=*-*-* 23,00,01,02,03,04,05,06:00/15
+
+[Install]
+WantedBy=timers.target
